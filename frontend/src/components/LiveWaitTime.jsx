@@ -1,0 +1,2 @@
+import{useEffect,useState}from"react";
+export default function LiveWaitTime({minutes,status="waiting",compact=false}){const[now,setNow]=useState(Date.now());useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer)},[]);void now;if(status!=="waiting")return <span>—</span>;const value=Math.max(0,Number(minutes)||0);return <span className={compact?"live-wait compact":"live-wait"}>{value===0?"Next available":compact?`About ${value} min`:`About ${value} minutes remaining`}</span>}

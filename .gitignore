@@ -1,0 +1,35 @@
+# Private local configuration
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Downloaded dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Generated build and test output
+frontend/dist/
+dist/
+coverage/
+*.log
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX intermediate output
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc

@@ -1,0 +1,61 @@
+@article{erlang1917,
+  author  = {A. K. Erlang},
+  title   = {Solution of Some Problems in the Theory of Probabilities of Significance in Automatic Telephone Exchanges},
+  journal = {Post Office Electrical Engineers' Journal},
+  volume  = {10},
+  pages   = {189--197},
+  year    = {1917}
+}
+
+@book{gross1998,
+  author    = {Donald Gross and Carl M. Harris},
+  title     = {Fundamentals of Queueing Theory},
+  edition   = {3},
+  publisher = {John Wiley \& Sons},
+  address   = {New York},
+  year      = {1998}
+}
+
+@book{kleinrock1975,
+  author    = {Leonard Kleinrock},
+  title     = {Queueing Systems, Volume 1: Theory},
+  publisher = {Wiley-Interscience},
+  address   = {New York},
+  year      = {1975}
+}
+
+@book{kelly1991,
+  author    = {F. P. Kelly},
+  title     = {Reversibility and Stochastic Networks},
+  publisher = {Cambridge University Press},
+  year      = {1991}
+}
+
+@misc{postgresql,
+  author       = {{PostgreSQL Global Development Group}},
+  title        = {PostgreSQL Documentation},
+  howpublished = {\url{https://www.postgresql.org/docs/}},
+  note         = {Accessed August 2026}
+}
+
+@misc{express,
+  author       = {{OpenJS Foundation}},
+  title        = {Express Web Framework Documentation},
+  howpublished = {\url{https://expressjs.com/}},
+  note         = {Accessed August 2026}
+}
+
+@misc{react,
+  author       = {{Meta Platforms, Inc.}},
+  title        = {React Documentation},
+  howpublished = {\url{https://react.dev/}},
+  note         = {Accessed August 2026}
+}
+
+@misc{websocket,
+  author       = {I. Fette and A. Melnikov},
+  title        = {The WebSocket Protocol},
+  howpublished = {RFC 6455},
+  year         = {2011},
+  url          = {https://www.rfc-editor.org/rfc/rfc6455}
+}

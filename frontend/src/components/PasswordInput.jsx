@@ -1,0 +1,2 @@
+import { useState } from "react";
+export default function PasswordInput({ value, onChange, placeholder = "Enter password", name = "password" }) { const [visible,setVisible]=useState(false); return <div className="password-field"><input type={visible?"text":"password"} name={name} autoComplete={name==="password"?"current-password":"new-password"} value={value} onChange={onChange} placeholder={placeholder} required/><button type="button" onClick={()=>setVisible(!visible)} aria-label={visible?"Hide password":"Show password"}>{visible?"Hide":"Show"}</button></div> }

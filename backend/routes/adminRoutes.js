@@ -1,0 +1,13 @@
+const router=require("express").Router();
+const a=require("../controllers/adminController");
+const {requireAuth}=require("../middleware/auth");
+const {requireAdmin}=require("../middleware/admin");
+router.use(requireAuth,requireAdmin);
+router.get("/overview",a.overview);
+router.patch("/users/:id/status",a.userStatus);
+router.patch("/services/:id/status",a.serviceStatus);
+router.patch("/counters/:id/status",a.counterStatus);
+router.put("/mappings",a.mapping);
+router.patch("/settings/:key",a.updateSetting);
+router.get("/audit",a.audit);
+module.exports=router;

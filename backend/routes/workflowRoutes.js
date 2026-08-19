@@ -1,0 +1,18 @@
+const router=require("express").Router();
+const w=require("../controllers/workflowController");
+const {requireAuth}=require("../middleware/auth");
+router.get("/display",w.getPublicDisplay);
+router.get("/counters",requireAuth,w.getCounters);
+router.get("/staff",requireAuth,w.getStaff);
+router.get("/tickets/active",requireAuth,w.getActiveTickets);
+router.get("/dashboard/overview",requireAuth,w.getOverview);
+router.get("/tickets/:id/status",w.getTicketStatus);
+router.get("/ticket-lookup",w.lookupTicket);
+router.post("/tickets",w.issueTicket);
+router.post("/feedback",w.submitFeedback);
+router.post("/tickets/call-next",requireAuth,w.callNext);
+router.post("/tickets/:id/recall",requireAuth,w.recall);
+router.post("/tickets/:id/start",requireAuth,w.start);
+router.post("/tickets/:id/skip",requireAuth,w.skip);
+router.post("/tickets/:id/complete-workflow",requireAuth,w.complete);
+module.exports=router;
