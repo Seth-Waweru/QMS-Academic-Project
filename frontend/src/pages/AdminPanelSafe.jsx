@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../services/api";
+import ReportsPage from "./ReportsPage";
 import "../admin-panel.css";
 
 const empty = { users: [], services: [], counters: [], mappings: [], settings: [] };
@@ -54,6 +55,7 @@ export default function AdminPanelSafe() {
       <button className={section === "routing" ? "active" : ""} onClick={() => setSection("routing")}><span>2</span> Counter Routing</button>
       <button className={section === "settings" ? "active" : ""} onClick={() => setSection("settings")}><span>3</span> System Settings</button>
       <button className={section === "audit" ? "active" : ""} onClick={() => setSection("audit")}><span>4</span> Audit Activity</button>
+      <button className={section === "reports" ? "active" : ""} onClick={() => setSection("reports")}><span>5</span> Management Reports</button>
     </nav>
 
     {section === "staff" && <section className="panel">
@@ -92,6 +94,7 @@ export default function AdminPanelSafe() {
       {audit.slice(0, 50).map((event) => <article key={event.event_id}><b>{event.ticket_number}</b><span>{event.event_type}</span><span>{event.staff_name || "System"}</span><time>{new Date(event.created_at).toLocaleString()}</time></article>)}
       {!audit.length && <p>No queue activity has been recorded.</p>}
     </div></section>}
+    {section === "reports" && <ReportsPage embedded/>}
   </main>;
 }
 

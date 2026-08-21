@@ -5,13 +5,14 @@ import ProtectedDashboard from "./pages/ProtectedDashboard";
 import LoginPage from "./pages/SecureLoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import QueueDisplay from "./pages/FullQueueDisplayWait";
+import QueueDisplay from "./pages/FullQueueDisplayAlert";
 import TicketLookupPage from "./pages/TicketLookupLive";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import ProtectedAdminDashboard from "./pages/ProtectedAdminDashboard";
 import "./qms.css";
 import "./visual-upgrade.css";
 import "./interactive-background.css";
+import "./mobile-login.css";
 
 function Navigation() {
   return <header className="navbar"><NavLink className="brand" to="/"><b>Q</b><span>QueueFlow<small>Management System</small></span></NavLink><nav><NavLink to="/" end>Home</NavLink><NavLink to="/customer">Take a Ticket</NavLink><NavLink to="/ticket-status">Find Ticket</NavLink><NavLink to="/staff">Staff</NavLink><NavLink to="/admin-login">Administrator</NavLink><NavLink to="/display">Queue Display</NavLink></nav></header>;

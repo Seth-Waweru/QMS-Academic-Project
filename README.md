@@ -250,9 +250,9 @@ See the [test plan](documentation/milestone-5-test-plan.md) and [testing results
 
 See the [optimization results](documentation/milestone-6-optimization.md).
 
-### Milestone 7 — Next
+### Milestone 7 — Complete
 
-- Prepare the final academic report in LaTeX
+- Final academic report prepared in LaTeX and compiled as `queue_management_system_final_report.pdf`
 
 ## Running the automated tests
 
@@ -298,6 +298,7 @@ The Milestone 7 final report source is available in `final-report/main.tex`, wit
 New operational features:
 
 - Administrator tab for approving or disabling staff accounts, editing settings, assigning services to counters, and reviewing the audit trail.
+- The separate Administrator Portal includes date-filtered Management Reports with operational KPIs, service/staff/counter performance, feedback, CSV download, and clean Print / Save PDF output.
 - New staff registrations begin as `pending` and cannot sign in until an administrator approves them.
 - Each counter calls only tickets for services assigned to that counter; Counter 5 is initially configured as the flexible counter.
 - Customer-facing ticket numbers restart each business day (`A001`, `A002`, and so on), while the internal `ticket_id` remains globally unique.
@@ -305,6 +306,7 @@ New operational features:
 - Called tickets use a 30-second customer-response countdown before Recall or No-show becomes available.
 - WebSocket events update the staff dashboard and public display immediately, with five-second polling retained as a fallback.
 - The public display plays a short alert when a new ticket is called when browser audio permission allows it.
+- When a counter summons a customer, the public display presents a large nine-second animated popup showing the ticket number and destination counter, accompanied by a two-tone chime.
 - Predictive waiting-time analytics uses completed records for the selected service, compatible active counters, current work and competing tickets ahead. Customers and the Staff Dashboard's Central Waiting Queue see an updating time range, sample size and confidence level; no database schema change is required.
 - Existing reports, CSV export, print/PDF, automatic staff assignment, five simultaneous counters, authentication, password recovery, and feedback remain available.
 

@@ -41,7 +41,7 @@ async function getPublicDisplay(req, res) {
   try {
     const [waiting, active] = await Promise.all([
       pool.query(`SELECT ticket_id,ticket_number,service_name,priority,status,issued_at FROM waiting_queue_view ORDER BY priority DESC,issued_at`),
-      pool.query(`SELECT t.ticket_id,t.ticket_number,t.status,s.service_name,co.counter_number FROM tickets t JOIN services s ON s.service_id=t.service_id JOIN service_records sr ON sr.ticket_id=t.ticket_id JOIN counters co ON co.counter_id=sr.counter_id WHERE t.status IN('called','serving') ORDER BY COALESCE(t.called_at,t.service_started_at) DESC`)
+      pool.query(`SELECT t.ticket_id,t.ticket_number,t.status,t.called_at,s.service_name,co.counter_number FROM tickets t JOIN services s ON s.service_id=t.service_id JOIN service_records sr ON sr.ticket_id=t.ticket_id JOIN counters co ON co.counter_id=sr.counter_id WHERE t.status IN('called','serving') ORDER BY COALESCE(t.called_at,t.service_started_at) DESC`)
     ]);
     const waitingWithEstimates=await Promise.all(waiting.rows.map(async ticket=>({...ticket,...(await predictWait(ticket.ticket_id)||{})})));
     res.json({ waitingTickets: waitingWithEstimates, activeTickets: active.rows });

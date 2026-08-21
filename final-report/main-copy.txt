@@ -1,0 +1,492 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+\usepackage{url}
+
+\geometry{left=1.25in,right=1in,top=1in,bottom=1in}
+\onehalfspacing
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Queue Management System}
+\fancyhead[R]{Seth Waweru}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\definecolor{codeblue}{RGB}{15,76,129}
+\definecolor{codegray}{RGB}{245,247,250}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codegray},frame=single,
+  breaklines=true,keywordstyle=\color{codeblue},showstringspaces=false}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\Large \textbf{ST. PAUL'S UNIVERSITY}\par}
+\vspace{0.5cm}
+{\large School of Communication and Computer Science\par}
+\vfill
+{\Huge \textbf{QUEUE MANAGEMENT SYSTEM}\par}
+\vspace{0.5cm}
+{\Large Final Project Report\par}
+\vfill
+\begin{tabular}{rl}
+\textbf{Student:} & Seth Waweru \\
+\textbf{Admission Number:} & BCISLMR161323 \\
+\textbf{Programme:} & Bachelor of Computer Information Systems
+\end{tabular}
+\vfill
+{\large 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+I declare that this project report is my original work and has not been submitted to
+another institution for an academic award. All sources used have been acknowledged.
+
+\vspace{2cm}
+\noindent Student: Seth Waweru \hfill Signature: \rule{4cm}{0.4pt}
+
+\vspace{1cm}
+\noindent Date: \rule{4cm}{0.4pt}
+
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+I thank St. Paul's University, the School of Communication and Computer Science,
+my lecturers, classmates, friends and family for their guidance and encouragement during
+the development of this project.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Long and poorly coordinated queues reduce customer satisfaction and make it difficult
+for service organisations to evaluate staff and counter performance. This project designed
+and implemented a web-based Queue Management System for a single service location.
+The system supports customer registration and ticket issuance, priority-aware queueing,
+automatic assignment of available staff, five simultaneous service counters, live public
+queue display, customer ticket lookup, feedback, operational reports and an administrator
+portal. The implementation uses React for the frontend, Node.js and Express for the REST
+API, PostgreSQL for persistent data, and WebSockets for immediate queue updates.
+
+The database contains twelve related tables and reporting views. Transactions, row locks,
+parameterised queries and daily ticket numbering protect workflow consistency. Testing
+covered utility functions, authentication, API integration, queue ordering, ticket generation,
+dashboard data, reporting and wait prediction. Twenty-one automated tests passed with no failures, and the
+React production build completed successfully. Database indexes, connection pooling,
+consolidated API responses and WebSocket notifications improved responsiveness. The
+result is a functional academic prototype that demonstrates how a digital queue can make
+service delivery more orderly, transparent and measurable. External SMS, multi-branch
+deployment and predictive artificial intelligence remain future enhancements.
+
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+
+\section{Background}
+Queueing occurs whenever demand for a service temporarily exceeds the available service
+capacity. The formal study of queues developed from Erlang's work on telephone traffic
+\cite{erlang1917}. Queueing theory now supports capacity and waiting-time decisions in
+banks, hospitals, government offices and computing systems \cite{gross1998,kleinrock1975}.
+
+Manual queues depend on customers standing in physical lines and staff remembering the
+service order. Mechanical ticket dispensers improve fairness but provide little operational
+information. A digital queue can record arrival, calling, service and completion times,
+display the current position to customers and aggregate the records into management reports.
+
+\section{Problem Statement}
+Manual and semi-manual queue systems provide limited visibility of waiting customers,
+service times and counter utilisation. Customers may be served out of order, staff may
+struggle to coordinate several counters, and managers cannot reliably identify bottlenecks.
+A transparent system is therefore required to issue traceable tickets, allocate customers
+to suitable counters, update queue status in real time and produce evidence for operational
+decisions.
+
+\section{Objectives}
+\subsection{General Objective}
+To design and implement a Queue Management System that automates queue handling,
+reduces uncertainty during waiting and improves service monitoring.
+
+\subsection{Specific Objectives}
+The specific objectives were to analyse the queue workflow and identify its information
+requirements; design and implement a relational PostgreSQL database for customers,
+tickets, services, counters, staff activity and feedback; and develop customer, staff,
+administrator and public-display web interfaces. The project also aimed to provide
+real-time ticket and queue updates through REST APIs and WebSockets, allocate waiting
+customers to compatible counters and available staff automatically, generate operational
+reports for management evaluation, and test and optimise the database queries and user
+interfaces.
+
+\section{Justification}
+The system gives customers a clear ticket number, queue position and destination counter.
+Staff operate independent counters through one coordinated queue, while management gains
+reports and an audit history. These capabilities improve fairness, accountability and the
+availability of evidence for staffing and service decisions.
+
+\section{Scope}
+The prototype serves one physical location and includes six services, five counters,
+customer ticketing, priority ordering, automatic staff allocation, live displays, staff and
+administrator authentication, feedback and date-filtered reports. It is designed for a bank,
+hospital or government-office demonstration. Multi-branch synchronisation, production
+SMS/email delivery, online appointments, IoT sensors and AI prediction are outside the
+implemented scope.
+
+\section{Limitations}
+The system requires a working PostgreSQL server and local network connection. Sessions
+and demonstration password-reset tokens are held in server memory and should be replaced
+by persistent, externally delivered tokens in production. Browser audio may require user
+permission. The prototype was tested locally rather than under a large public deployment.
+
+\chapter{Literature Review}
+
+\section{Queueing Theory}
+A queueing model describes arrivals, waiting customers, service channels and departures.
+For an M/M/1 queue, arrivals follow a Poisson process, service time is exponential and
+one server is available. If $\lambda$ is the arrival rate and $\mu$ is the service rate, the
+utilisation is
+\begin{equation}
+  \rho = \frac{\lambda}{\mu}, \qquad \rho < 1.
+\end{equation}
+The average time in the system and average queue waiting time are
+\begin{equation}
+  W = \frac{1}{\mu-\lambda}, \qquad
+  W_q = \frac{\lambda}{\mu(\mu-\lambda)}.
+\end{equation}
+
+An M/M/$c$ model extends the system to $c$ parallel servers. It is a more appropriate
+conceptual model for the implemented QMS because five counters can work simultaneously.
+The stability condition becomes $\lambda < c\mu$ \cite{gross1998}. The application does
+not claim that real arrivals and service times perfectly follow exponential distributions;
+the model provides a useful way to discuss parallel service capacity.
+
+\section{Priority and Multi-Service Queues}
+A first-come-first-served queue promotes fairness, while priority queues allow important
+cases to be served earlier. The implemented ordering uses priority descending and issue
+time ascending. Service-to-counter mappings prevent a ticket from being sent to a counter
+that is not configured for the requested service.
+
+\section{Digital Queue Systems}
+Digital systems separate the logical service order from the physical waiting line. A ticket
+record can carry its service, priority and timestamps throughout the workflow. Web
+interfaces allow several user groups to view only the information appropriate to their role.
+WebSockets provide bidirectional communication over an established connection and are
+suitable for immediate display updates \cite{websocket}. PostgreSQL provides transactions,
+constraints and indexing for reliable relational storage \cite{postgresql}.
+
+\section{Conceptual Framework}
+The project follows an input--process--output framework:
+The inputs are customer details, selected service, ticket priority, and staff and counter
+status. These inputs undergo ticket generation, ordering, counter compatibility checking,
+automatic staff allocation, calling, service and reporting processes. The resulting outputs
+are ticket status, queue display information, completed service records, feedback, audit
+events and management reports.
+
+\chapter{System Analysis and Design}
+
+\section{Development Approach}
+The project followed an incremental milestone approach. The problem and proposal were
+completed first, followed by database design, database implementation, interface and API
+development, testing and optimisation. This approach allowed every stage to be demonstrated
+before additional features were introduced.
+
+\section{User Roles}
+\begin{longtable}{p{3cm}p{10cm}}
+\caption{System users and responsibilities}\\
+\toprule
+\textbf{User} & \textbf{Responsibilities}\\
+\midrule
+\endfirsthead
+\toprule \textbf{User} & \textbf{Responsibilities}\\ \midrule
+\endhead
+Customer & Register at the kiosk, select a service, obtain and print a ticket, monitor status and submit feedback.\\
+Staff & Sign in, operate service counters, call/start/recall/complete tickets and view reports.\\
+Administrator & Use a separate protected portal to approve accounts, configure routing and settings, and review the audit trail.\\
+Public viewer & View called and waiting ticket numbers without confidential customer information.\\
+\bottomrule
+\end{longtable}
+
+\section{Functional Requirements}
+The system shall issue a unique daily display number, maintain a priority-aware waiting
+queue, allow five counters to serve independently, select compatible tickets and available
+staff automatically, record every workflow transition, present live updates, collect feedback
+and produce date-filtered management reports. It shall also separate public, staff and
+administrator access.
+
+\section{Non-Functional Requirements}
+Security is supported through hashed passwords, bearer sessions, role checks and
+parameterised SQL. Reliability is supported through database transactions and row locking
+for multi-counter actions. Performance requirements are addressed through connection
+pooling, indexes, reporting views and consolidated APIs. Usability is supported by
+responsive blue-and-white interfaces with clear status explanations, while maintainability
+is supported by controllers, routes, middleware and reusable React components.
+
+\section{System Architecture}
+The system follows a three-tier architecture. The React client presents the interfaces and
+sends HTTP requests. Express validates requests, applies business rules and broadcasts
+queue events. PostgreSQL stores persistent records and performs relational joins and
+aggregations. WebSocket connections supplement REST by notifying open clients immediately.
+
+\begin{center}
+\fbox{React Interfaces} $\longleftrightarrow$ \fbox{Express REST API + WebSockets}
+$\longleftrightarrow$ \fbox{PostgreSQL Database}
+\end{center}
+
+\section{Database Design}
+The final database contains twelve base tables. The addition of \texttt{counter\_services}
+and \texttt{system\_settings} is reflected in the revised Milestone 2 design.
+
+\begin{longtable}{p{3.5cm}p{10cm}}
+\caption{Final database tables}\\
+\toprule
+\textbf{Table} & \textbf{Purpose}\\
+\midrule
+\endfirsthead
+\toprule \textbf{Table} & \textbf{Purpose}\\ \midrule
+\endhead
+roles & Defines Staff and Administrator permission categories.\\
+users & Stores staff identity, credentials, role and approval status.\\
+customers & Stores customer registration details.\\
+services & Defines services, priorities and availability.\\
+counters & Defines five service counters and their operational status.\\
+counter\_services & Maps each counter to the services it is permitted to handle.\\
+tickets & Stores the customer, service, priority, daily number, status and timestamps.\\
+queue\_events & Stores the chronological audit history of ticket actions.\\
+service\_records & Connects a ticket to its assigned counter and staff member.\\
+notifications & Stores ticket-related system messages.\\
+feedback & Stores one rating and optional comment for a completed ticket.\\
+system\_settings & Stores configurable organisation and queue behaviour values.\\
+\bottomrule
+\end{longtable}
+
+Reporting views provide waiting-queue, active-queue, dashboard-summary and service-
+performance projections. Foreign keys enforce relationships, while checks restrict status,
+priority and rating values.
+
+\section{Ticket Workflow}
+The workflow begins when a customer registers and selects an active service. A transaction
+locks the daily numbering operation, creates the next number, places the ticket in the
+waiting queue and records an issue event. When an available counter requests work, the
+system selects the next compatible ticket, locks the counter and ticket, assigns an available
+least-used staff member, records the assignment and broadcasts the call. Staff may then
+start and complete service, or recall and mark a non-responsive customer as a no-show.
+Completion or a no-show action releases the counter for another customer. A completed
+customer may submit feedback, which becomes part of management reporting.
+
+\chapter{System Implementation}
+
+\section{Technology Stack}
+\begin{table}[H]
+\centering
+\caption{Implemented technologies}
+\begin{tabular}{lll}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose}\\
+\midrule
+Frontend & React and Vite & Interfaces and production build\\
+Backend & Node.js and Express & REST API and business logic\\
+Database & PostgreSQL and pgAdmin & Persistent relational data\\
+Database driver & node-postgres & Pooling and parameterised queries\\
+Live updates & WebSockets & Immediate queue-change broadcasts\\
+Styling & CSS & Responsive presentation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+React was selected for component-based interfaces \cite{react}, Express for HTTP routing
+\cite{express}, and PostgreSQL for transactional relational storage \cite{postgresql}.
+
+\section{Customer Interface}
+The customer interface collects a name, optional contact information and service selection.
+After issuance it displays the ticket number, status, queue position, estimated waiting time
+and assigned counter. The ticket lookup page searches by daily ticket number and date and
+offers browser printing. Completed customers can submit a rating from one to five.
+
+\section{Staff Dashboard}
+The protected staff workspace combines queue operations and reports. Five counter cards
+operate independently. A free counter calls the oldest highest-priority compatible ticket,
+and the system assigns the least-used active staff member who is not already serving a
+ticket. Called customers receive a response countdown before recall or no-show actions.
+Completing or skipping a ticket releases the counter.
+
+\section{Administrator Portal}
+Administrators enter through a separate login portal. The administrator can approve,
+activate or deactivate staff accounts; configure service-to-counter routing; change system
+settings; and inspect the read-only audit trail. Ordinary staff cannot use the administrator
+endpoint, and administrators are directed away from the ordinary staff login.
+
+\section{Public Queue Display and Live Updates}
+The public display exposes ticket number, service and counter without customer names or
+contact details. Express broadcasts ticket events to WebSocket clients. The staff board and
+display refresh immediately, while a five-second HTTP poll remains as a fallback. A short
+sound and visual update draw attention to newly called tickets.
+
+\section{Authentication and Security}
+Passwords are hashed using Node.js cryptographic functions with per-password salts.
+Successful login creates a random eight-hour bearer session. Protected routes validate the
+session and administrator routes also validate the role. Registration enforces password
+complexity and creates a pending account. Password recovery uses a single-use 15-minute
+demonstration token. Production deployment would deliver reset links externally and store
+sessions in persistent infrastructure.
+
+\section{Reporting}
+Reports accept optional start and end dates. They summarise waiting, called, serving and
+completed tickets, service performance, counter utilisation, staff performance, average
+waiting/service duration and feedback. Management can print or save the report as PDF and
+download comma-separated values for further analysis.
+
+\section{Daily Numbering and Concurrency}
+The database retains a globally unique internal ticket identifier while displaying numbers
+such as A001 to customers. The display sequence restarts for each business date. An advisory
+transaction lock prevents two simultaneous requests from receiving the same daily number.
+Ticket calling uses row locks and \texttt{SKIP LOCKED}, allowing several counters to request
+work without selecting the same ticket.
+
+\section{Predictive Waiting-Time Analytics}
+The customer status and ticket-lookup interfaces present an updating waiting-time range
+rather than relying only on queue position. The calculation uses the historical average
+duration of the selected service, the number of non-offline counters mapped to that service,
+the estimated remaining work at compatible busy counters, and higher-priority or earlier
+tickets that compete for the same counters. The predicted workload is divided across the
+compatible counters and a 20 percent uncertainty margin is presented as a range. The
+interface also reports the historical sample size and labels confidence as limited, medium
+or high. When service-specific history is insufficient, the system falls back to the overall
+completed-service average or configured default duration. This is transparent historical
+analytics and does not claim to use a machine-learning model.
+
+\chapter{Testing and Results}
+
+\section{Testing Strategy}
+Testing combined utility-level unit tests, HTTP API integration tests, manual workflow tests
+and frontend production compilation. Tests used the populated academic PostgreSQL database.
+
+\section{Automated Results}
+\begin{table}[H]
+\centering
+\caption{Automated test summary}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Category} & \textbf{Tests} & \textbf{Passed} & \textbf{Failed}\\
+\midrule
+Unit tests & 4 & 4 & 0\\
+API and integration tests & 17 & 17 & 0\\
+\textbf{Total} & \textbf{21} & \textbf{21} & \textbf{0}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unit tests verified positive identifiers, A-prefixed ticket formatting, waiting-time
+calculation and rating validation. Integration tests verified the health endpoint, database
+connection, services, dashboard response, priority ordering, validation, reports, public
+privacy, authentication and password recovery.
+
+\section{Workflow Results}
+The queue workflow was tested from waiting to called, serving and completed. A second
+ticket was called, recalled and skipped. Counter status changed to busy on assignment and
+returned to available at the terminal action. Queue events and service records were updated
+within transactions. Five counters and more than five staff accounts were configured to
+support simultaneous work.
+
+\section{Frontend and Administrative Verification}
+The React production build completed without errors. Customer, staff, administrator and
+public-display routes were opened against the same API. The administrator endpoint returned
+10 users, 6 services, 5 counters, 12 active mappings and 9 settings during final verification.
+The corrected audit endpoint returned the 250 most recent events.
+
+\section{Requirements Evaluation}
+\begin{longtable}{p{5cm}p{3cm}p{5cm}}
+\caption{Objective achievement}\\
+\toprule
+\textbf{Requirement} & \textbf{Result} & \textbf{Evidence}\\
+\midrule
+\endfirsthead
+\toprule \textbf{Requirement} & \textbf{Result} & \textbf{Evidence}\\ \midrule
+\endhead
+Ticket issuance & Achieved & Daily sequential ticket and queue event\\
+Queue tracking & Achieved & Status page, dashboard and public display\\
+Dynamic allocation & Achieved & Compatible counter and available staff selection\\
+Real-time updates & Achieved & WebSocket event broadcast plus polling fallback\\
+Analytics & Achieved & Date filters, summaries, CSV and print/PDF\\
+Access control & Achieved & Separate staff and administrator portals\\
+Testing & Achieved & 21 automated tests and manual workflow checks\\
+\bottomrule
+\end{longtable}
+
+\chapter{Optimisation and Evaluation}
+
+\section{Database Optimisation}
+Ten indexes were created for frequent ticket, event, service-record and notification filters
+and joins. PostgreSQL statistics were refreshed with \texttt{ANALYZE}. Reporting views
+centralise common aggregations. The migration uses \texttt{IF NOT EXISTS} so it can be
+reapplied safely.
+
+\section{Connection and Query Optimisation}
+The connection pool allows up to ten database connections and defines idle, connection and
+query timeouts. Independent dashboard queries execute concurrently. The consolidated
+overview and display endpoints reduce browser round trips. Parameterised statements protect
+queries and transactions group dependent workflow changes.
+
+\section{Performance Result}
+A local 20-request benchmark produced an average response time of 20.8 ms, a minimum of
+4.42 ms and a maximum of 291.38 ms. The maximum included connection/application warm-up.
+These results demonstrate responsive local prototype behaviour but should not be interpreted
+as public production load testing.
+
+\section{Frontend Optimisation}
+Active services are cached for 60 seconds because they change infrequently. Live queue
+data remains uncached. WebSockets provide immediate refresh and polling provides recovery.
+Responsive grids, scrollable tables and concise consolidated responses support smaller screens.
+
+\section{Ethical and Privacy Considerations}
+The public display excludes names, phone numbers and email addresses. Customer information
+is available only where required for service. A production deployment should define retention
+periods, obtain appropriate consent, enforce HTTPS, persist sessions securely and comply
+with applicable data-protection requirements.
+
+\chapter{Conclusion and Recommendations}
+
+\section{Conclusion}
+The project achieved its objective of implementing a functional digital Queue Management
+System. The final prototype coordinates ticket issuance, priority ordering, five parallel
+counters, automatic staff assignment, real-time status, role-based administration, reports,
+feedback and audit records. The completed database and interfaces demonstrate smooth data
+flow from customer arrival to service completion and management evaluation.
+
+The implementation also demonstrates the practical value of the M/M/$c$ concept: several
+counters can work independently while drawing from one controlled queue. Automated tests,
+workflow demonstrations and build verification provide evidence that the required prototype
+functions operate consistently.
+
+\section{Recommendations}
+Before production deployment, the organisation should configure HTTPS, persistent sessions,
+email or SMS password recovery, automatic backups, central logging and formal data-retention
+rules. User-acceptance and accessibility testing should be performed with real staff and
+customers.
+
+\section{Future Work}
+Future versions may add multi-branch operation, appointment booking, SMS notifications,
+cloud deployment, multilingual interfaces, richer charts and predictive arrival modelling.
+These features were discussed in the proposal but intentionally remain outside the completed
+academic prototype.
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}

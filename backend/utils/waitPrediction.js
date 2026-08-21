@@ -6,10 +6,10 @@ async function predictWait(ticketId,db=pool){
       SELECT ticket_id,service_id,priority,issued_at,status FROM tickets WHERE ticket_id=$1
     ), defaults AS (
       SELECT GREATEST(1,COALESCE(
-        (SELECT AVG(EXTRACT(EPOCH FROM(sr.completed_at-sr.started_at))/60) FROM service_records sr WHERE sr.completed_at IS NOT NULL AND sr.started_at IS NOT NULL),
+        (SELECT PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY EXTRACT(EPOCH FROM(sr.completed_at-sr.started_at))/60) FROM service_records sr WHERE sr.completed_at IS NOT NULL AND sr.started_at IS NOT NULL),
         (SELECT setting_value::numeric FROM system_settings WHERE setting_key='default_service_minutes'),10)) AS minutes
     ), service_avgs AS (
-      SELECT t.service_id,AVG(EXTRACT(EPOCH FROM(sr.completed_at-sr.started_at))/60) AS minutes,COUNT(*)::int AS samples
+      SELECT t.service_id,PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY EXTRACT(EPOCH FROM(sr.completed_at-sr.started_at))/60) AS minutes,COUNT(*)::int AS samples
       FROM service_records sr JOIN tickets t ON t.ticket_id=sr.ticket_id
       WHERE sr.completed_at IS NOT NULL AND sr.started_at IS NOT NULL
       GROUP BY t.service_id

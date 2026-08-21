@@ -362,14 +362,16 @@ work without selecting the same ticket.
 \section{Predictive Waiting-Time Analytics}
 The customer status and ticket-lookup interfaces present an updating waiting-time range
 rather than relying only on queue position. The calculation uses the historical average
-duration of the selected service, the number of non-offline counters mapped to that service,
+median historical duration of the selected service, the number of non-offline counters mapped to that service,
 the estimated remaining work at compatible busy counters, and higher-priority or earlier
 tickets that compete for the same counters. The predicted workload is divided across the
 compatible counters and a 20 percent uncertainty margin is presented as a range. The
 interface also reports the historical sample size and labels confidence as limited, medium
 or high. When service-specific history is insufficient, the system falls back to the overall
 completed-service average or configured default duration. This is transparent historical
-analytics and does not claim to use a machine-learning model.
+analytics and does not claim to use a machine-learning model. The median is used instead
+of the arithmetic mean so that unusually long abandoned or demonstration sessions do not
+produce misleading customer estimates.
 
 \chapter{Testing and Results}
 
