@@ -6,7 +6,7 @@ import LoginPage from "./pages/SecureLoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import QueueDisplay from "./pages/FullQueueDisplayAlert";
-import TicketLookupPage from "./pages/TicketLookupLive";
+import TicketLookupPage from "./pages/TicketLookupWithFeedback";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import ProtectedAdminDashboard from "./pages/ProtectedAdminDashboard";
 import "./qms.css";
