@@ -43,7 +43,7 @@ export default function MultiCounterBoard() {
         const isBusy = Boolean(ticket);
         return <article className={`counter-card ${isBusy ? "busy" : counter.status}`} key={counter.counter_id}>
           <header><div><span>Counter</span><strong>{counter.counter_number}</strong></div><p>{counter.counter_name}</p><i>{isBusy ? ticket.status : counter.status}</i></header>
-          {ticket ? <div className="counter-active"><span className="eyebrow">Current ticket</span><h2>{ticket.ticket_number}</h2><p>{ticket.full_name}</p><small>{ticket.service_name}</small><div className="counter-meta"><div><span>Auto-assigned staff</span><b>{ticket.staff_name}</b></div><div>{ticket.status === "serving" ? <><span>Service elapsed</span><ServiceTimer startedAt={ticket.service_started_at}/></> : <><span>Service timer</span><b className="service-timer">Not started</b></>}</div></div><div className="counter-actions">{ticket.status === "called" && <CalledActions ticket={ticket} action={action}/>} {ticket.status === "serving" && <button className="complete" onClick={() => action(ticket,"complete")}>Done · Open counter</button>}</div></div> : <div className="counter-available"><div className="available-icon">✓</div><h3>Ready for customer</h3><p>The system will assign the least-used available staff member automatically.</p><button className="button full" disabled={busyCounter === counter.counter_id || counter.status !== "available"} onClick={() => callNext(counter)}>{busyCounter === counter.counter_id ? "Assigning…" : "Call next ticket"}</button></div>}
+          {ticket ? <div className="counter-active"><span className="eyebrow">Current ticket</span><h2>{ticket.ticket_number}</h2><p>{ticket.full_name}</p><small>{ticket.service_name}</small><div className="counter-meta"><div><span>Auto-assigned staff</span><b>{ticket.staff_name}</b></div><div>{ticket.status === "serving" ? <><span>Service elapsed</span><ServiceTimer elapsedSeconds={ticket.service_elapsed_seconds}/></> : <><span>Service timer</span><b className="service-timer">Not started</b></>}</div></div><div className="counter-actions">{ticket.status === "called" && <CalledActions ticket={ticket} action={action}/>} {ticket.status === "serving" && <button className="complete" onClick={() => action(ticket,"complete")}>Done · Open counter</button>}</div></div> : <div className="counter-available"><div className="available-icon">✓</div><h3>Ready for customer</h3><p>The system will assign the least-used available staff member automatically.</p><button className="button full" disabled={busyCounter === counter.counter_id || counter.status !== "available"} onClick={() => callNext(counter)}>{busyCounter === counter.counter_id ? "Assigning…" : "Call next ticket"}</button></div>}
         </article>;
       })}
     </section>
@@ -53,10 +53,10 @@ export default function MultiCounterBoard() {
 
 function CalledActions({ticket,action}){const[now,setNow]=useState(Date.now());useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[]);const remaining=Math.max(0,30-Math.floor((now-new Date(ticket.called_at).getTime())/1000)),ready=remaining===0;return <><small>{ready?"Response time elapsed — recall or mark no-show":`Customer response countdown: ${remaining}s`}</small><button disabled={!ready} onClick={()=>action(ticket,"recall")}>Recall</button><button className="primary" onClick={()=>action(ticket,"start")}>Start</button><button className="danger" disabled={!ready} onClick={()=>action(ticket,"skip")}>No-show</button></>}
 
-function ServiceTimer({ startedAt }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
-  const seconds = Math.max(0, Math.floor((now - new Date(startedAt).getTime()) / 1000));
+function ServiceTimer({ elapsedSeconds }) {
+  const [seconds, setSeconds] = useState(Math.max(0, Number(elapsedSeconds) || 0));
+  useEffect(() => { setSeconds(Math.max(0, Number(elapsedSeconds) || 0)); }, [elapsedSeconds]);
+  useEffect(() => { const timer = setInterval(() => setSeconds((value) => value + 1), 1000); return () => clearInterval(timer); }, []);
   const hours = Math.floor(seconds / 3600), minutes = Math.floor((seconds % 3600) / 60), remaining = seconds % 60;
   return <b className="service-timer">{hours ? `${String(hours).padStart(2,"0")}:` : ""}{String(minutes).padStart(2,"0")}:{String(remaining).padStart(2,"0")}</b>;
 }

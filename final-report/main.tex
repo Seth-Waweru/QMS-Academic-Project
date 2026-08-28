@@ -96,17 +96,17 @@ information. A digital queue can record arrival, calling, service and completion
 display the current position to customers and aggregate the records into management reports.
 
 \section{Problem Statement}
-Manual and semi-manual queue systems provide limited visibility of waiting customers,
-service times and counter utilisation. Customers may be served out of order, staff may
-struggle to coordinate several counters, and managers cannot reliably identify bottlenecks.
-A transparent system is therefore required to issue traceable tickets, allocate customers
+Manual and semi-manual queue systems provided limited visibility of waiting customers,
+service times and counter utilisation. Customers could be served out of order, staff could
+struggle to coordinate several counters, and managers could not reliably identify bottlenecks.
+A transparent system was therefore required to issue traceable tickets, allocate customers
 to suitable counters, update queue status in real time and produce evidence for operational
 decisions.
 
 \section{Objectives}
 \subsection{General Objective}
-To design and implement a Queue Management System that automates queue handling,
-reduces uncertainty during waiting and improves service monitoring.
+The general objective was to design and implement a Queue Management System that
+automated queue handling, reduced uncertainty during waiting and improved service monitoring.
 
 \subsection{Specific Objectives}
 The specific objectives were to analyse the queue workflow and identify its information
@@ -119,28 +119,28 @@ reports for management evaluation, and test and optimise the database queries an
 interfaces.
 
 \section{Justification}
-The system gives customers a clear ticket number, queue position and destination counter.
-Staff operate independent counters through one coordinated queue, while management gains
-reports and an audit history. These capabilities improve fairness, accountability and the
-availability of evidence for staffing and service decisions.
+The implemented system gave customers a clear ticket number, queue position and destination
+counter. Staff operated independent counters through one coordinated queue, while management
+gained reports and an audit history. These capabilities improved fairness, accountability and
+the availability of evidence for staffing and service decisions.
 
 \section{Scope}
-The prototype serves one physical location and includes six services, five counters,
+The prototype served one physical location and included six services, five counters,
 customer ticketing, priority ordering, automatic staff allocation, live displays, staff and
-administrator authentication, feedback and date-filtered reports. It is designed for a bank,
+administrator authentication, feedback and date-filtered reports. It was designed for a bank,
 hospital or government-office demonstration. Multi-branch synchronisation, production
-SMS/email delivery, online appointments, IoT sensors and AI prediction are outside the
+SMS/email delivery, online appointments, IoT sensors and AI prediction remained outside the
 implemented scope.
 
 \section{Limitations}
-The system requires a working PostgreSQL server and local network connection. Sessions
-and demonstration password-reset tokens are held in server memory and should be replaced
+The system required a working PostgreSQL server and local network connection. Sessions
+and demonstration password-reset tokens were held in server memory and would need to be replaced
 by persistent, externally delivered tokens in production. Browser audio may require user
 permission. The prototype was tested locally rather than under a large public deployment.
 
 \chapter{Literature Review}
 
-\section{Queueing Theory}
+\section{Theoretical Review}
 A queueing model describes arrivals, waiting customers, service channels and departures.
 For an M/M/1 queue, arrivals follow a Poisson process, service time is exponential and
 one server is available. If $\lambda$ is the arrival rate and $\mu$ is the service rate, the
@@ -160,13 +160,13 @@ The stability condition becomes $\lambda < c\mu$ \cite{gross1998}. The applicati
 not claim that real arrivals and service times perfectly follow exponential distributions;
 the model provides a useful way to discuss parallel service capacity.
 
-\section{Priority and Multi-Service Queues}
+\section{Modern Queueing Systems}
 A first-come-first-served queue promotes fairness, while priority queues allow important
 cases to be served earlier. The implemented ordering uses priority descending and issue
 time ascending. Service-to-counter mappings prevent a ticket from being sent to a counter
 that is not configured for the requested service.
 
-\section{Digital Queue Systems}
+\section{Similar Projects and Case Studies}
 Digital systems separate the logical service order from the physical waiting line. A ticket
 record can carry its service, priority and timestamps throughout the workflow. Web
 interfaces allow several user groups to view only the information appropriate to their role.
@@ -174,7 +174,7 @@ WebSockets provide bidirectional communication over an established connection an
 suitable for immediate display updates \cite{websocket}. PostgreSQL provides transactions,
 constraints and indexing for reliable relational storage \cite{postgresql}.
 
-\section{Conceptual Framework}
+\section{Emerging Trends and Conceptual Framework}
 The project follows an input--process--output framework:
 The inputs are customer details, selected service, ticket priority, and staff and counter
 status. These inputs undergo ticket generation, ordering, counter compatibility checking,
@@ -182,7 +182,26 @@ automatic staff allocation, calling, service and reporting processes. The result
 are ticket status, queue display information, completed service records, feedback, audit
 events and management reports.
 
-\chapter{System Analysis and Design}
+\section{Conclusion of Literature Review}
+The reviewed theory and digital queue approaches showed that a coordinated multi-server
+system could improve fairness, visibility and operational measurement. Queueing theory
+provided the basis for discussing parallel counters and waiting workload, while relational
+databases, web interfaces and live notifications provided practical mechanisms for building
+the completed prototype.
+
+\chapter{Methodology}
+
+\section{Data}
+The project used operational data describing customers, services, counters, users, tickets,
+queue events, service records, notifications, feedback, counter capabilities and system
+settings. Realistic academic sample records were loaded into PostgreSQL to exercise waiting,
+called, serving, completed, skipped and cancelled workflow states.
+
+\section{Data Collection Tools}
+System requirements were derived from the original project proposal, milestone guidelines,
+manual queue observations and the information required by customer, staff, administrator and
+public-display users. pgAdmin was used to inspect tables and execute SQL, while browser and
+API checks were used to verify that the implemented interfaces returned the required data.
 
 \section{Development Approach}
 The project followed an incremental milestone approach. The problem and proposal were
@@ -207,11 +226,11 @@ Public viewer & View called and waiting ticket numbers without confidential cust
 \end{longtable}
 
 \section{Functional Requirements}
-The system shall issue a unique daily display number, maintain a priority-aware waiting
-queue, allow five counters to serve independently, select compatible tickets and available
-staff automatically, record every workflow transition, present live updates, collect feedback
-and produce date-filtered management reports. It shall also separate public, staff and
-administrator access.
+The system was required to issue a unique daily display number, maintain a priority-aware
+waiting queue, allow five counters to serve independently, select compatible tickets and
+available staff automatically, record every workflow transition, present live updates,
+collect feedback and produce date-filtered management reports. It was also required to
+separate public, staff and administrator access.
 
 \section{Non-Functional Requirements}
 Security is supported through hashed passwords, bearer sessions, role checks and
@@ -221,7 +240,7 @@ pooling, indexes, reporting views and consolidated APIs. Usability is supported 
 responsive blue-and-white interfaces with clear status explanations, while maintainability
 is supported by controllers, routes, middleware and reusable React components.
 
-\section{System Architecture}
+\section{Architectural Framework}
 The system follows a three-tier architecture. The React client presents the interfaces and
 sends HTTP requests. Express validates requests, applies business rules and broadcasts
 queue events. PostgreSQL stores persistent records and performs relational joins and
@@ -263,15 +282,28 @@ Reporting views provide waiting-queue, active-queue, dashboard-summary and servi
 performance projections. Foreign keys enforce relationships, while checks restrict status,
 priority and rating values.
 
-\section{Ticket Workflow}
-The workflow begins when a customer registers and selects an active service. A transaction
-locks the daily numbering operation, creates the next number, places the ticket in the
-waiting queue and records an issue event. When an available counter requests work, the
-system selects the next compatible ticket, locks the counter and ticket, assigns an available
-least-used staff member, records the assignment and broadcasts the call. Staff may then
-start and complete service, or recall and mark a non-responsive customer as a no-show.
-Completion or a no-show action releases the counter for another customer. A completed
-customer may submit feedback, which becomes part of management reporting.
+\section{Implementation Method}
+Implementation followed the approved relational design. PostgreSQL was implemented first,
+followed by the Express API and React interfaces. Features were integrated incrementally so
+that ticket issuance, queue operation, administration, reporting and live updates could be
+verified before optimisation.
+
+\section{Testing Method}
+The system was evaluated through unit tests, API integration tests, database constraint
+checks, manual workflow demonstrations and a React production build. Regression tests were
+repeated after implementation and optimisation changes.
+
+\section{Ticket Issuance Flow}
+The issuance flow began when a customer entered their details and selected an active service.
+A transaction locked the daily numbering operation, generated the next display number,
+created the ticket in waiting status and recorded an issue event and notification.
+
+\section{Queue Workflow}
+When an available counter requested work, the system selected the next compatible ticket,
+locked the relevant rows, assigned an available least-used staff member, recorded the
+assignment and broadcast the call. Staff could start and complete service, or recall and mark
+a non-responsive customer as a no-show. Completion or a no-show released the counter for
+another customer. A completed customer could submit feedback for management reporting.
 
 \chapter{System Implementation}
 
@@ -296,11 +328,77 @@ Styling & CSS & Responsive presentation\\
 React was selected for component-based interfaces \cite{react}, Express for HTTP routing
 \cite{express}, and PostgreSQL for transactional relational storage \cite{postgresql}.
 
+\section{Changes from the Original Proposal}
+The original proposal described the intended direction of the project before implementation.
+During development, several technical choices were refined to produce a more integrated and
+demonstrable academic prototype. These changes did not alter the main objective of improving
+queue coordination, customer visibility and service monitoring.
+
+\begin{longtable}{p{4.2cm}p{8.8cm}}
+\caption{Comparison of proposed and implemented features}\\
+\toprule
+\textbf{Proposal} & \textbf{Final implementation and reason}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Proposal} & \textbf{Final implementation and reason}\\
+\midrule
+\endhead
+Python, Flask and SQLite modules & The final system used Node.js, Express and PostgreSQL as
+one integrated architecture. PostgreSQL provided stronger relationships, constraints,
+transactions, reporting views and concurrency support for five counters.\\
+Python asynchronous processing & PostgreSQL transactions, advisory locks and
+\texttt{FOR UPDATE SKIP LOCKED} were used to protect simultaneous ticket and counter
+operations.\\
+IoT crowd sensors & Physical sensors were excluded because they required additional
+hardware and deployment infrastructure. Live queue activity was obtained directly from
+ticket, counter and service records.\\
+Machine-learning prediction & The prototype used transparent historical waiting-time
+analytics based on completed service durations, compatible counters and current queue
+workload. It did not claim to use artificial intelligence.\\
+Python charting and ReportLab & React presented operational information, while the
+management report supported browser Print/Save PDF and CSV download.\\
+External SMS and email notifications & These required paid or externally configured
+providers and therefore remained future work. The implemented system used live on-screen
+ticket status, call alerts and WebSocket updates.\\
+Python and JavaScript testing tools & The completed backend used Node's built-in test runner
+for unit and API integration tests, together with manual workflow checks and a React
+production build.\\
+\bottomrule
+\end{longtable}
+
+The final implementation expanded the original concept by adding a separate administrator
+portal, automatic least-used staff assignment, configurable service-to-counter routing,
+daily ticket numbering, a public call notification, customer feedback, an audit trail and
+date-filtered management reports. IoT, external messaging, multi-branch operation and
+machine-learning prediction remained outside the completed scope and were retained as
+possible future enhancements.
+
+Figure~\ref{fig:home-page} shows the shared entry page used to direct customers, staff,
+administrators and public-display users to the appropriate interface.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/home-page.png}
+\caption{Queue Management System welcome page}
+\label{fig:home-page}
+\end{figure}
+
 \section{Customer Interface}
 The customer interface collects a name, optional contact information and service selection.
 After issuance it displays the ticket number, status, queue position, estimated waiting time
 and assigned counter. The ticket lookup page searches by daily ticket number and date and
 offers browser printing. Completed customers can submit a rating from one to five.
+
+Figure~\ref{fig:customer-ticket-request} shows the implemented customer form with name,
+contact and service-selection fields.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/customer-ticket-request.png}
+\caption{Customer ticket-request interface}
+\label{fig:customer-ticket-request}
+\end{figure}
 
 \section{Staff Dashboard}
 The protected staff workspace combines queue operations and reports. Five counter cards
@@ -309,17 +407,75 @@ and the system assigns the least-used active staff member who is not already ser
 ticket. Called customers receive a response countdown before recall or no-show actions.
 Completing or skipping a ticket releases the counter.
 
+Figures~\ref{fig:staff-summary} and~\ref{fig:central-queue} demonstrate the multi-counter
+workspace and its shared priority-aware waiting queue.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/staff-counter-summary.png}
+\caption{Staff dashboard showing simultaneous service-counter status}
+\label{fig:staff-summary}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/central-waiting-queue.png}
+\caption{Central waiting queue with live waiting-time analytics}
+\label{fig:central-queue}
+\end{figure}
+
 \section{Administrator Portal}
 Administrators enter through a separate login portal. The administrator can approve,
 activate or deactivate staff accounts; configure service-to-counter routing; change system
 settings; and inspect the read-only audit trail. Ordinary staff cannot use the administrator
 endpoint, and administrators are directed away from the ordinary staff login.
 
+Figures~\ref{fig:admin-accounts}--\ref{fig:admin-audit} show the four main administration
+areas used to control access, routing, queue settings and accountability.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/administrator-staff-accounts.png}
+\caption{Administrator staff-account controls}
+\label{fig:admin-accounts}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/administrator-counter-routing.png}
+\caption{Service-to-counter routing configuration}
+\label{fig:admin-routing}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/administrator-system-settings.png}
+\caption{Administrator system-settings controls}
+\label{fig:admin-settings}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/administrator-audit-activity.png}
+\caption{Read-only queue audit activity}
+\label{fig:admin-audit}
+\end{figure}
+
 \section{Public Queue Display and Live Updates}
 The public display exposes ticket number, service and counter without customer names or
 contact details. Express broadcasts ticket events to WebSocket clients. The staff board and
 display refresh immediately, while a five-second HTTP poll remains as a fallback. A short
 sound and visual update draw attention to newly called tickets.
+
+Figure~\ref{fig:public-display} shows the privacy-safe public display, which exposes ticket
+and service information without customer names or contact details.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{images/public-queue-display.png}
+\caption{Public live queue display}
+\label{fig:public-display}
+\end{figure}
 
 \section{Authentication and Security}
 Passwords are hashed using Node.js cryptographic functions with per-password salts.
@@ -344,8 +500,8 @@ work without selecting the same ticket.
 
 \section{Predictive Waiting-Time Analytics}
 The customer status and ticket-lookup interfaces present an updating waiting-time range
-rather than relying only on queue position. The calculation uses the historical average
-median historical duration of the selected service, the number of non-offline counters mapped to that service,
+rather than relying only on queue position. The calculation uses the historical median
+duration of the selected service, the number of non-offline counters mapped to that service,
 the estimated remaining work at compatible busy counters, and higher-priority or earlier
 tickets that compete for the same counters. The predicted workload is divided across the
 compatible counters and a 20 percent uncertainty margin is presented as a range. The
@@ -392,7 +548,7 @@ support simultaneous work.
 \section{Frontend and Administrative Verification}
 The React production build completed without errors. Customer, staff, administrator and
 public-display routes were opened against the same API. The administrator endpoint returned
-10 users, 6 services, 5 counters, 12 active mappings and 9 settings during final verification.
+10 users, 6 services, 5 counters, 17 active mappings and 9 settings during final verification.
 The corrected audit endpoint returned the 250 most recent events.
 
 \section{Requirements Evaluation}
