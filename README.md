@@ -189,7 +189,7 @@ Every operational transition creates a corresponding queue event. Counter and se
 
 ### Milestone 3 — Complete
 
-- Ten PostgreSQL tables implemented
+- Twelve PostgreSQL tables implemented
 - Relationships demonstrated
 - Realistic sample data populated
 
@@ -225,11 +225,11 @@ Every operational transition creates a corresponding queue event. Counter and se
 - Dashboard tests
 - Frontend production-build verification
 
-Automated result recorded on 19 August 2026:
+Latest verified automated result:
 
 ```text
-Tests: 20
-Passed: 20
+Tests: 21
+Passed: 21
 Failed: 0
 ```
 
@@ -237,14 +237,14 @@ See the [test plan](documentation/milestone-5-test-plan.md) and [testing results
 
 ### Milestone 6 — Complete
 
-- Ten PostgreSQL performance indexes applied
+- Twelve PostgreSQL performance indexes applied
 - Database connection pool and timeouts configured
 - PostgreSQL query-planner statistics refreshed
 - Consolidated dashboard response retained
 - Static services request cached for 60 seconds
 - Repeatable optimization and benchmark commands added
 - Twenty-request dashboard benchmark averaged 20.8 ms
-- All 20 regression tests and the React build passed
+- All 21 regression tests and the React build passed
 - Dashboard summary and waiting-queue queries use PostgreSQL reporting views
 - Customer, staff, and display interfaces received a unified visual refresh
 
@@ -266,7 +266,7 @@ npm test
 Expected result:
 
 ```text
-20 tests passed
+21 tests passed
 0 tests failed
 ```
 
@@ -279,7 +279,7 @@ npm run build
 
 ## Prototype scope
 
-WebSockets, AI, IoT, predictive analytics, and production deployment are retained as future enhancements. The implemented prototype uses five-second polling for live queue updates and secure in-memory staff sessions.
+AI, IoT, SMS integration, multi-branch operation, persistent production sessions, and production deployment are retained as future enhancements. The implemented prototype uses WebSockets for immediate queue updates, five-second polling as a fallback, predictive waiting-time analytics, and secure in-memory staff sessions.
 
 ## Academic staff login
 
@@ -313,5 +313,5 @@ New operational features:
 Safety and submission files:
 
 - `qms_database_backup_before_expansion.sql` is the preserved pre-expansion rollback backup. Do not delete it.
-- Create a new final plain-format pgAdmin backup after completing demonstrations and place it beside the project before submission.
-- The matching revised Milestone 2 presentation is `Queue_Management_System_Milestone_2_Database_Design_Revised_v2.pptx` on the Desktop.
+- `qms_database_final.sql` is the current final plain-format PostgreSQL backup containing the implemented schema and demonstration data.
+- The matching revised Milestone 2 presentation is `Queue_Management_System_Milestone_2_Database_Design_Revised_v2.pptx` in the main project folder.

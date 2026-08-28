@@ -1,4 +1,4 @@
-from-- Milestone 6 performance indexes.
+-- Milestone 6 performance indexes.
 -- PostgreSQL automatically indexes primary keys and unique constraints, but
 -- foreign keys and frequently filtered queue columns require separate indexes.
 
